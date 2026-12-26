@@ -1,0 +1,267 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/ibm-plex-sans';
+@import '@fontsource-variable/bricolage-grotesque';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --canvas: #f6f8fc;
+  --surface: #ffffff;
+  --sunken: #ebf0f8;
+  --ink: #101b30;
+  --muted: #536079;
+  --line: #dde4f0;
+  --field: #8592ab;
+  --brand: #2149c1;
+  --brand-hover: #19389a;
+  --brand-ink: #ffffff;
+  --soft: #e1e9ff;
+  --soft-ink: #19389a;
+  --accent: #f2a916;
+  --accent-hover: #de9908;
+  --accent-ink: #1f1603;
+  --ok: #17753b;
+  --ok-soft: #ddf5e4;
+  --warn: #8a4b08;
+  --warn-soft: #fdeecb;
+  --bad: #bd1d2c;
+  --bad-soft: #fde3e4;
+  --idle: #465167;
+  --idle-soft: #e7ebf2;
+  --star: #d98d06;
+  --band: #11234a;
+  --shadow-color: 222 45% 18%;
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #0b1020;
+  --surface: #121a2e;
+  --sunken: #19233b;
+  --ink: #e8edf8;
+  --muted: #9aa6c0;
+  --line: #222d47;
+  --field: #5b6886;
+  --brand: #86a6ff;
+  --brand-hover: #a4bcff;
+  --brand-ink: #08132f;
+  --soft: #1c2c5a;
+  --soft-ink: #cfdcff;
+  --accent: #f6bb45;
+  --accent-hover: #f9cb6d;
+  --accent-ink: #241802;
+  --ok: #77e2a2;
+  --ok-soft: #12331f;
+  --warn: #f9c767;
+  --warn-soft: #38290d;
+  --bad: #fca5ab;
+  --bad-soft: #47191e;
+  --idle: #b4bdd2;
+  --idle-soft: #202a42;
+  --star: #fbbf24;
+  --band: #0f1c3d;
+  --shadow-color: 225 45% 3%;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-field: var(--field);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-ink: var(--brand-ink);
+  --color-soft: var(--soft);
+  --color-soft-ink: var(--soft-ink);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ink: var(--accent-ink);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-idle: var(--idle);
+  --color-idle-soft: var(--idle-soft);
+  --color-star: var(--star);
+  --color-band: var(--band);
+
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    'Bricolage Grotesque Variable', 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-field: 6px;
+  --radius-card: 8px;
+
+  --shadow-card: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 6px 20px -8px hsl(var(--shadow-color) / 0.1);
+  --shadow-pop: 0 4px 10px hsl(var(--shadow-color) / 0.08), 0 20px 40px -12px hsl(var(--shadow-color) / 0.24);
+
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-rise: rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-sheet-up: sheet-up 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      translate: 0 100%;
+    }
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100dvh;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  label:has(input[type='checkbox']),
+  label:has(input[type='radio']) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--soft);
+    color: var(--soft-ink);
+  }
+}
+
+/* Headings focused by the app after navigating shouldn't look like buttons. */
+main[tabindex='-1']:focus,
+main h1[tabindex='-1']:focus {
+  outline: none;
+}
+
+/* Public pages shown inside the signed-in shell, which already pads and limits the width. */
+.in-app .container-page {
+  max-width: none;
+  padding-inline: 0;
+  padding-top: 0;
+}
+@media (width < 48rem) {
+  .in-app {
+    --bottom-bar: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Only there to be printed (see visit-notes). */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  /* Paper is white even when the screen is in dark mode. */
+  html:has(.print-sheet),
+  body:has(.print-sheet) {
+    color-scheme: light !important;
+    background: #fff !important;
+  }
+  body:has(.print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block;
+    color: #101b30;
+    line-height: 1.5;
+  }
+}
+
+/* Printing a page leaves out the navigation and buttons. */
+@media print {
+  aside,
+  header,
+  nav,
+  button,
+  .skip-link,
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+@utility card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@utility skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  transform: translateY(-200%);
+  border-radius: var(--radius-field);
+  background: var(--color-brand);
+  color: var(--color-brand-ink);
+  padding: 0.5rem 1rem;
+  font-weight: 600;
+  &:focus {
+    transform: none;
+  }
+}
