@@ -1,23 +1,15 @@
-import type { DoctorCardDto, Paginated, Role, SessionUser } from '@dbys/shared';
+import type { DoctorCardDto, Paginated, SessionUser } from '@dbys/shared';
 import { GoogleLogin, GoogleOAuthProvider } from '@react-oauth/google';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ShieldCheck, Stethoscope, UserRound, type LucideIcon } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { Seo } from '@/components/common';
 import { EmailSignIn } from '@/components/email-sign-in';
 import { SlotChip } from '@/components/doctor-card';
-import { Button } from '@/components/ui/button';
 import { Photo } from '@/components/ui/display';
 import { api } from '@/lib/api';
 import { useConfig, useSetUser } from '@/lib/hooks';
 import { useTheme } from '@/lib/theme';
-
-const DEMOS: { role: Role; label: string; text: string; icon: LucideIcon }[] = [
-  { role: 'patient', label: 'Patient', text: 'Book and manage visits', icon: UserRound },
-  { role: 'doctor', label: 'Doctor', text: 'Run a schedule', icon: Stethoscope },
-  { role: 'admin', label: 'Admin', text: 'Oversee the platform', icon: ShieldCheck },
-];
 
 function Showcase() {
   const doctors = useQuery({
@@ -63,10 +55,6 @@ export function LoginPage() {
     mutationFn: (credential: string) => api.post<{ user: SessionUser }>('/auth/google', { credential }),
     onSuccess: ({ user }) => setUser(user),
   });
-  const demo = useMutation({
-    mutationFn: (role: Role) => api.post<{ user: SessionUser }>('/auth/demo', { role }),
-    onSuccess: ({ user }) => setUser(user),
-  });
 
   return (
     <div className="container-page grid grid-cols-1 gap-8 py-8 lg:min-h-[36rem] lg:grid-cols-2 lg:py-12">
@@ -95,31 +83,6 @@ export function LoginPage() {
           </div>
         )}
         <EmailSignIn />
-
-        <section className="mt-7 border-t pt-6" aria-labelledby="demo-title">
-          <h2 id="demo-title" className="text-lg font-bold">
-            Quick sign-in
-          </h2>
-          <p className="mt-1 text-sm text-muted">One click, no password needed.</p>
-          <div className="mt-4 grid gap-2.5">
-            {DEMOS.map(({ role, label, text, icon: Icon }) => (
-              <Button
-                key={role}
-                variant="outline"
-                className="h-auto justify-start gap-4 py-3 text-left whitespace-normal"
-                loading={demo.isPending && demo.variables === role}
-                disabled={demo.isPending}
-                onClick={() => demo.mutate(role)}
-              >
-                <Icon className="size-6! text-brand" aria-hidden />
-                <span>
-                  <span className="block text-base">Continue as {label.toLowerCase()}</span>
-                  <span className="block font-normal text-muted">{text}</span>
-                </span>
-              </Button>
-            ))}
-          </div>
-        </section>
       </div>
       <Showcase />
     </div>

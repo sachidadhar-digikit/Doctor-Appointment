@@ -104,6 +104,7 @@ export function authRouter() {
   });
 
   router.post('/demo', loginLimit, async (req, res) => {
+    if (!env.quickSignIn) throw new ApiError(404, 'NOT_FOUND', 'Not found.');
     const { role } = parse(demoLoginSchema, req.body);
     const user = await User.findOne({ isDemo: true, role });
     if (!user)

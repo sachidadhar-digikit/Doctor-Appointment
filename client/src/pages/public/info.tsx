@@ -134,10 +134,6 @@ export function PrivacyPage() {
         <li>Public pages show doctor profiles and reviews. Reviews show a first name and last initial.</li>
         <li>A doctor sees the details of patients who book with them.</li>
         <li>The site admin can see accounts and appointments, but not visit notes or prescriptions.</li>
-        <li>
-          The quick sign-in accounts on the login page can’t see real people’s bookings, messages or contact
-          details.
-        </li>
       </ul>
       <h2>Cookies</h2>
       <p>

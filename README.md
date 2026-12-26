@@ -33,7 +33,6 @@ Settings are listed in `server/.env.example` and `client/.env.example`.
 
 ## Before real patients use it
 
-- Remove the one-click demo sign-in.
 - Email addresses are not verified and there is no password reset. Both need an email sender.
 - Payments are simulated. No money moves.
 - Times are in India time and prices in rupees.

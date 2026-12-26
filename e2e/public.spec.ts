@@ -24,19 +24,27 @@ test('search finds doctors by specialty and keeps filters in the address', async
 });
 
 test('signed-out visitors are sent to sign in and come back afterwards', async ({ page }) => {
+  const account = { email: `visitor-${Date.now()}@example.com`, password: 'e2e-visitor-password' };
+  await page.request.post('/api/v1/auth/register', {
+    data: { firstName: 'Return', lastName: 'Visitor', ...account },
+  });
+  await page.request.post('/api/v1/auth/onboarding', { data: { phone: '9000000099', city: 'Pune' } });
+  await page.request.post('/api/v1/auth/logout');
+
   await page.goto('/app/appointments');
   await expect(page).toHaveURL(/\/login\?next=%2Fapp%2Fappointments/);
-  await page.getByRole('button', { name: /Continue as patient/i }).click();
+  await page.getByLabel('Email').fill(account.email);
+  await page.getByLabel('Password').fill(account.password);
+  await page.getByRole('button', { name: 'Log in', exact: true }).click();
   await expect(page).toHaveURL(/\/app\/appointments$/);
 });
 
-test('sign-in offers demo accounts and hides Google when it is not set up', async ({ page }) => {
+test('sign-in asks for email and password and hides Google when it is not set up', async ({ page }) => {
   await page.goto('/login');
-  for (const role of ['patient', 'doctor', 'admin']) {
-    await expect(page.getByRole('button', { name: new RegExp(`Continue as ${role}`, 'i') })).toBeVisible();
-  }
-  await expect(page.getByTestId('google-sign-in')).toHaveCount(0);
+  await expect(page.getByLabel('Email')).toBeVisible();
   await expect(page.getByLabel('Password')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Continue as/i })).toHaveCount(0);
+  await expect(page.getByTestId('google-sign-in')).toHaveCount(0);
 });
 
 test('unknown pages and unknown API routes fail cleanly', async ({ page, request }) => {

@@ -83,6 +83,18 @@ describe('demo sign-in', () => {
     expect(res.body.user).toMatchObject({ role, isDemo: true });
   });
 
+  it('is switched off on a live server', async () => {
+    const before = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      const res = await anonymous().post('/api/v1/auth/demo').send({ role: 'admin' });
+      expect(res.status).toBe(404);
+      expect(res.headers['set-cookie']).toBeUndefined();
+    } finally {
+      process.env.NODE_ENV = before;
+    }
+  });
+
   it('explains when the demo data is missing', async () => {
     const res = await anonymous().post('/api/v1/auth/demo').send({ role: 'patient' });
     expect(res.status).toBe(503);

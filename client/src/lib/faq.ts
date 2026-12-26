@@ -1,9 +1,5 @@
 export const FAQS = [
   {
-    q: 'Can I look around without signing up?',
-    a: 'Yes. On the sign-in page, choose Continue as patient, doctor or admin.',
-  },
-  {
     q: 'Do I need a password?',
     a: 'Only if you sign up with email. You can also continue with Google and skip the password.',
   },

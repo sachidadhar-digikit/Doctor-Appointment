@@ -2,10 +2,11 @@ import { expect, type Page } from '@playwright/test';
 
 export type DemoRole = 'patient' | 'doctor' | 'admin';
 
-/** Signs in through the demo button, as a visitor would. */
+/** Signs in to a sample account. There is no button for this: only test and local servers allow it. */
 export async function loginAs(page: Page, role: DemoRole) {
-  await page.goto('/login');
-  await page.getByRole('button', { name: new RegExp(`Continue as ${role}`, 'i') }).click();
+  const signedIn = await page.request.post('/api/v1/auth/demo', { data: { role } });
+  expect(signedIn.ok()).toBe(true);
+  await page.goto(role === 'admin' ? '/admin' : '/app');
   await expect(page).toHaveURL(role === 'admin' ? /\/admin$/ : /\/app$/);
 }
 

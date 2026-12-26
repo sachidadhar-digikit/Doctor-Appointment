@@ -21,32 +21,35 @@ const specialties = {
 };
 
 describe('LoginPage', () => {
-  it('hides the Google button when it is not set up and keeps email and demo logins', async () => {
+  it('asks for email and password, with no one-click accounts', async () => {
     mockApi({ '/config': { googleEnabled: false, uploadsEnabled: false }, '/doctors': { items: [] } });
     renderApp(<LoginPage />, '/login');
-    expect(screen.getByRole('button', { name: /Continue as patient/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Continue as doctor/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Continue as admin/i })).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Continue as/i })).not.toBeInTheDocument();
     expect(screen.queryByTestId('google-sign-in')).not.toBeInTheDocument();
   });
 
-  it('signs in with a demo account', async () => {
+  it('signs in with email and password', async () => {
     const user = userEvent.setup();
     const fetchMock = mockApi({
       '/config': { googleEnabled: false, uploadsEnabled: false },
       '/doctors': { items: [] },
-      '/auth/demo': {
-        user: { id: '1', role: 'patient', name: 'Aarav Sharma', favorites: [], onboarded: true },
+      '/auth/login': {
+        user: { id: '1', role: 'patient', name: 'Priya Sharma', favorites: [], onboarded: true },
       },
     });
     renderApp(<LoginPage />, '/login');
-    await user.click(screen.getByRole('button', { name: /Continue as patient/i }));
+    await user.type(screen.getByLabelText('Email'), 'priya@example.com');
+    await user.type(screen.getByLabelText('Password'), 'a-long-password');
+    await user.click(screen.getByRole('button', { name: 'Log in' }));
     await waitFor(() => {
-      const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/auth/demo'));
+      const call = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/auth/login'));
       expect(call).toBeDefined();
-      expect(JSON.parse((call![1] as RequestInit).body as string)).toEqual({ role: 'patient' });
+      expect(JSON.parse((call![1] as RequestInit).body as string)).toEqual({
+        email: 'priya@example.com',
+        password: 'a-long-password',
+      });
     });
   });
 });
