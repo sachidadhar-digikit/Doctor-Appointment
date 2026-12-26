@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   check:
@@ -26,3 +27,21 @@ jobs:
         with:
           name: playwright-report
           path: playwright-report
+
+  deploy:
+    # Publishes to Render, only after every check above has passed on main.
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency: deploy
+    steps:
+      - name: Ask Render to deploy
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::Nothing was published. Add the RENDER_DEPLOY_HOOK_URL secret under Settings, Secrets and variables, Actions."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 -X POST "$HOOK" > /dev/null
+          echo "Render has started deploying."
